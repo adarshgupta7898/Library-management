@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>📚 Library Management System</h1>
+      <p>Pure frontend app (HTML, CSS, JavaScript + LocalStorage)</p>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <h2>Add / Edit Book</h2>
+        <form id="book-form" autocomplete="off">
+          <input type="hidden" id="book-id" />
+
+          <label for="title">Title</label>
+          <input id="title" type="text" required maxlength="120" />
+
+          <label for="author">Author</label>
+          <input id="author" type="text" required maxlength="80" />
+
+          <label for="genre">Genre</label>
+          <input id="genre" type="text" required maxlength="50" />
+
+          <label for="year">Published Year</label>
+          <input id="year" type="number" min="1000" max="2100" required />
+
+          <label for="total-copies">Total Copies</label>
+          <input id="total-copies" type="number" min="1" required />
+
+          <button type="submit" id="save-btn">Save Book</button>
+          <button type="button" id="reset-btn" class="secondary">Reset</button>
+        </form>
+      </section>
+
+      <section class="card wide">
+        <div class="toolbar">
+          <h2>Catalog</h2>
+          <div class="toolbar-row">
+            <input id="search" type="text" placeholder="Search by title, author, or genre..." />
+            <select id="status-filter">
+              <option value="all">All Status</option>
+              <option value="available">Available</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+            <select id="sort-by">
+              <option value="title">Sort: Title</option>
+              <option value="author">Sort: Author</option>
+              <option value="year">Sort: Year</option>
+              <option value="genre">Sort: Genre</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Genre</th>
+                <th>Year</th>
+                <th>Availability</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="book-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <template id="empty-state-template">
+      <tr>
+        <td colspan="6" class="empty-state">No books found.</td>
+      </tr>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
