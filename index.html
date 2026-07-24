@@ -3,83 +3,189 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Library Management System</title>
+    <title>Aurora Library Command Center</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="header">
-      <h1>📚 Library Management System</h1>
-      <p>Pure frontend app (HTML, CSS, JavaScript + LocalStorage)</p>
+    <header class="hero">
+      <nav class="topbar" aria-label="Primary">
+        <div class="brand">
+          <span class="brand-mark">AL</span>
+          <div>
+            <strong>Aurora Library</strong>
+            <small>Collection intelligence suite</small>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="export-btn" class="ghost">Export JSON</button>
+          <label class="import-label" for="import-file">Import JSON</label>
+          <input id="import-file" type="file" accept="application/json" />
+          <button type="button" id="seed-btn" class="ghost">Load demo data</button>
+        </div>
+      </nav>
+
+      <section class="hero-grid">
+        <div>
+          <p class="eyebrow">Modern library operations</p>
+          <h1>Manage books, patrons, circulation, and insights in one dashboard.</h1>
+          <p class="hero-copy">
+            Track real-time availability, overdue loans, member activity, genres, ratings, and shelf locations
+            with a polished local-first interface.
+          </p>
+        </div>
+        <aside class="hero-panel" aria-label="Today snapshot">
+          <span>Today's Focus</span>
+          <strong id="focus-count">0 overdue</strong>
+          <p id="focus-copy">Everything is running smoothly.</p>
+        </aside>
+      </section>
     </header>
 
-    <main class="layout">
-      <section class="card">
-        <h2>Add / Edit Book</h2>
-        <form id="book-form" autocomplete="off">
-          <input type="hidden" id="book-id" />
+    <main class="shell">
+      <section class="metrics" id="stats" aria-label="Library statistics"></section>
 
-          <label for="title">Title</label>
-          <input id="title" type="text" required maxlength="120" />
+      <section class="workspace">
+        <aside class="panel stack">
+          <div class="panel-heading">
+            <p class="eyebrow">Catalog studio</p>
+            <h2>Add or edit a book</h2>
+          </div>
 
-          <label for="author">Author</label>
-          <input id="author" type="text" required maxlength="80" />
+          <form id="book-form" autocomplete="off">
+            <input type="hidden" id="book-id" />
 
-          <label for="genre">Genre</label>
-          <input id="genre" type="text" required maxlength="50" />
+            <label for="title">Title</label>
+            <input id="title" type="text" required maxlength="120" placeholder="e.g. Project Hail Mary" />
 
-          <label for="year">Published Year</label>
-          <input id="year" type="number" min="1000" max="2100" required />
+            <label for="author">Author</label>
+            <input id="author" type="text" required maxlength="80" placeholder="e.g. Andy Weir" />
 
-          <label for="total-copies">Total Copies</label>
-          <input id="total-copies" type="number" min="1" required />
+            <div class="form-grid">
+              <div>
+                <label for="genre">Genre</label>
+                <input id="genre" type="text" required maxlength="50" placeholder="Science Fiction" />
+              </div>
+              <div>
+                <label for="year">Year</label>
+                <input id="year" type="number" min="1000" max="2100" required />
+              </div>
+            </div>
 
-          <button type="submit" id="save-btn">Save Book</button>
-          <button type="button" id="reset-btn" class="secondary">Reset</button>
-        </form>
-      </section>
+            <div class="form-grid">
+              <div>
+                <label for="total-copies">Copies</label>
+                <input id="total-copies" type="number" min="1" required />
+              </div>
+              <div>
+                <label for="rating">Rating</label>
+                <input id="rating" type="number" min="1" max="5" step="0.1" required />
+              </div>
+            </div>
 
-      <section class="card wide">
-        <div class="toolbar">
-          <h2>Catalog</h2>
-          <div class="toolbar-row">
-            <input id="search" type="text" placeholder="Search by title, author, or genre..." />
+            <label for="shelf">Shelf Location</label>
+            <input id="shelf" type="text" required maxlength="20" placeholder="A-12" />
+
+            <div class="button-row">
+              <button type="submit" id="save-btn">Save Book</button>
+              <button type="button" id="reset-btn" class="secondary">Reset</button>
+            </div>
+          </form>
+        </aside>
+
+        <section class="panel catalog-panel">
+          <div class="panel-heading split">
+            <div>
+              <p class="eyebrow">Live catalog</p>
+              <h2>Collection</h2>
+            </div>
+            <button type="button" id="clear-filter-btn" class="ghost compact">Clear filters</button>
+          </div>
+
+          <div class="toolbar">
+            <input id="search" type="search" placeholder="Search title, author, genre, shelf, or patron..." />
             <select id="status-filter">
-              <option value="all">All Status</option>
+              <option value="all">All status</option>
               <option value="available">Available</option>
-              <option value="unavailable">Unavailable</option>
+              <option value="checked-out">Checked out</option>
+              <option value="overdue">Overdue</option>
+            </select>
+            <select id="genre-filter">
+              <option value="all">All genres</option>
             </select>
             <select id="sort-by">
               <option value="title">Sort: Title</option>
               <option value="author">Sort: Author</option>
-              <option value="year">Sort: Year</option>
-              <option value="genre">Sort: Genre</option>
+              <option value="year-desc">Sort: Newest</option>
+              <option value="rating-desc">Sort: Rating</option>
+              <option value="availability-desc">Sort: Availability</option>
             </select>
           </div>
-        </div>
 
-        <div class="stats" id="stats"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Book</th>
+                  <th>Genre</th>
+                  <th>Shelf</th>
+                  <th>Rating</th>
+                  <th>Availability</th>
+                  <th>Circulation</th>
+                </tr>
+              </thead>
+              <tbody id="book-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Author</th>
-                <th>Genre</th>
-                <th>Year</th>
-                <th>Availability</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="book-table-body"></tbody>
-          </table>
-        </div>
+      <section class="dashboard-grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <p class="eyebrow">Circulation desk</p>
+            <h2>Active loans</h2>
+          </div>
+          <div id="loan-list" class="loan-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <p class="eyebrow">Collection mix</p>
+            <h2>Genre distribution</h2>
+          </div>
+          <div id="genre-chart" class="genre-chart"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <p class="eyebrow">Audit trail</p>
+            <h2>Recent activity</h2>
+          </div>
+          <ol id="activity-log" class="activity-log"></ol>
+        </section>
       </section>
     </main>
 
+    <dialog id="checkout-dialog">
+      <form method="dialog" id="checkout-form" class="dialog-card">
+        <input type="hidden" id="checkout-book-id" />
+        <button type="button" id="close-dialog" class="icon-btn" aria-label="Close checkout dialog">×</button>
+        <p class="eyebrow">Checkout</p>
+        <h2 id="checkout-title">Checkout book</h2>
+        <label for="patron-name">Patron name</label>
+        <input id="patron-name" type="text" required maxlength="80" />
+        <label for="due-date">Due date</label>
+        <input id="due-date" type="date" required />
+        <menu>
+          <button type="button" id="cancel-checkout" class="secondary">Cancel</button>
+          <button type="submit">Confirm checkout</button>
+        </menu>
+      </form>
+    </dialog>
+
     <template id="empty-state-template">
       <tr>
-        <td colspan="6" class="empty-state">No books found.</td>
+        <td colspan="6" class="empty-state">No books match the current view.</td>
       </tr>
     </template>
 
